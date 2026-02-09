@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Movimientos</title>
+    <link rel="stylesheet" href="Vista/diseño.css">
+</head>
+<body>
+    </form id = "FormMovimiento"> 
+    <h3>Registrar Movimientos</h3>
+
+    <label>Tipo de movimiento:</label>
+    <select name="tipo" id="tipo">
+        <option value="ingreso">Ingreso</option>
+        <option value="egreso">Egreso</option>
+    </select>
+    <label>Monto</label>
+    <input type="number" name = "monto" step = "0.01" required>
+
+    <label>Fecha</label>
+    <input type="date" name = "fecha" required>
+
+    <label>Descripción</label> 
+    <textarea name="descripcion" required></textarea>
+
+    <label>ID Cliente (solo ingreso)</label>
+    <input type="number" name = "id_cliente">
+
+    <label>ID Proveedor (solo egreso)</label>
+    <input type="number" name="proveedor_id">
+
+    <label>ID Categoria</label>
+    <input type="number" name="categoria_id">
+
+    <button type="submit">Registrar Movimiento</button>
+    <div id = "respuesta"></div>
+</form>
+
+<script src="movimientos.js"></script>
+</body>
+</html>
