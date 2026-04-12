@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM Contable - Gestión de Clientes</title>
+    <link rel="stylesheet" href="Vista/theme.css">
+    <link rel="stylesheet" href="Vista/cliente.css">
+    <link rel="stylesheet" href="Vista/index.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="bd/core/config.js"></script>
+    <script src="bd/core/theme.js"></script>
+    <script src="bd/core/auth.js"></script>
+</head>
+<body>
+
+<div class="app-wrapper">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <i class="fas fa-chart-pie"></i> CRM CONTABLE
+        </div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="index.html" class="nav-item"><i class="fas fa-home"></i> Panel principal</a></li>
+                <li><a href="clientes.html" class="nav-item active"><i class="fas fa-users"></i> Clientes</a></li>
+                <li><a href="movimientos.html" class="nav-item"><i class="fas fa-exchange-alt"></i> Movimientos</a></li>
+                <li><a href="proveedor.html" class="nav-item"><i class="fas fa-truck"></i> Proveedores</a></li>
+                <li><a href="categorias.html" class="nav-item"><i class="fas fa-list"></i> Categorías</a></li>
+                <li><a href="#" class="nav-item"><i class="fas fa-cog"></i> Configuración</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <!-- TOP BAR -->
+        <div class="top-bar">
+            <div class="top-bar-left">
+                <input type="text" class="search-input" placeholder="Buscar clientes, prospectos...">
+            </div>
+            <div class="top-bar-right">
+                <button class="icon-btn" id="theme-toggle" title="Cambiar tema"><i class="fas fa-moon"></i></button>
+                <button class="icon-btn"><i class="fas fa-bell"></i></button>
+                <button class="icon-btn"><i class="fas fa-envelope"></i></button>
+                <button class="icon-btn"><i class="fas fa-cog"></i></button>
+                <div class="user-avatar">
+                    <img src="https://ui-avatars.com/api/?name=John+Doe&background=0ea5e9&color=fff" alt="User">
+                </div>
+            </div>
+        </div>
+
+        <!-- CLIENTS PAGE -->
+        <div class="dashboard">
+            <!-- HEADER -->
+            <div class="dashboard-header">
+                <div class="greeting">
+                    <h2><i class="fas fa-users"></i> Gestión de Clientes</h2>
+                </div>
+                <div class="header-controls">
+                    <button class="btn-primary"><i class="fas fa-plus"></i> Crear Cliente</button>
+                </div>
+            </div>
+
+            <!-- CONTENT WRAPPER -->
+            <div class="clients-wrapper">
+                <!-- LEFT PANEL: FORM -->
+                <div class="clients-form-panel">
+                    <div class="form-card">
+                        <h3><i class="fas fa-user-plus"></i> Registrar Cliente</h3>
+                        <form id="formulario">
+                            <input type="hidden" id="id_cliente" name="id_cliente">
+                            
+                            <div class="form-group">
+                                <label>Nombre Completo *</label>
+                                <input type="text" id="nombre" name="nombre" required placeholder="Ej: John Doe">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input type="email" id="email" name="email" placeholder="correo@ejemplo.com">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Teléfono</label>
+                                <div class="phone-field">
+                                    <select id="telefono_codigo" name="telefono_codigo" aria-label="Código de país">
+                                        <option value="+51" selected>PE +51</option>
+                                        <option value="+52">MX +52</option>
+                                        <option value="+54">AR +54</option>
+                                        <option value="+56">CL +56</option>
+                                        <option value="+57">CO +57</option>
+                                        <option value="+58">VE +58</option>
+                                        <option value="+34">ES +34</option>
+                                        <option value="+1">US +1</option>
+                                    </select>
+                                    <input type="tel" id="telefono" name="telefono" placeholder="987654321">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Empresa</label>
+                                <input type="text" id="empresa" name="empresa" placeholder="Nombre de la empresa">
+                            </div>
+
+                            <div class="form-group">
+                                <label>Dirección</label>
+                                <textarea id="direccion" name="direccion" placeholder="Calle, ciudad, estado, código postal" rows="3"></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Estado</label>
+                                <select id="estado" name="estado">
+                                    <option value="1">Activo</option>
+                                    <option value="0">Inactivo</option>
+                                </select>
+                            </div>
+
+                            <div class="button-group">
+                                <button type="submit" id="btnSubmit" class="btn btn-success"><i class="fas fa-save"></i> Guardar</button>
+                                <button type="reset" id="btnReset" class="btn btn-secondary"><i class="fas fa-redo"></i> Limpiar</button>
+                            </div>
+                        </form>
+                        <div id="respuesta" class="alert"></div>
+                    </div>
+                </div>
+
+                <!-- RIGHT PANEL: TABLE & DETAILS -->
+                <div class="clients-table-panel">
+                    <!-- FILTERS -->
+                    <div class="filter-section">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="buscador" placeholder="Buscar cliente por nombre o email...">
+                        </div>
+                        <div class="filter-buttons">
+                            <button class="filter-btn"><i class="fas fa-sliders-h"></i> Filtros Avanzados</button>
+                            <select class="filter-select">
+                                <option>Estado: Todos</option>
+                                <option>Activos</option>
+                                <option>Inactivos</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- TABLE -->
+                    <div class="table-card">
+                        <table id="tablaClientes" class="modern-table">
+                            <thead>
+                                <tr>
+                                    <th><i class="fas fa-circle" style="font-size:8px;"></i></th>
+                                    <th>Nombre del Cliente</th>
+                                    <th>Empresa</th>
+                                    <th>Dirección</th>
+                                    <th>Teléfono</th>
+                                    <th>Email</th>
+                                    <th>Estado</th>
+                                    <th>Fecha Registro</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cuerpoTabla">
+                                <tr><td colspan="9" style="text-align:center;">Cargando...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- CLIENT PROFILE DETAIL -->
+                    <div class="detail-section">
+                        <div class="profile-card">
+                            <div class="profile-header">
+                                <h3><i class="fas fa-user-circle"></i> Perfil del Cliente</h3>
+                                <button class="menu-btn"><i class="fas fa-ellipsis-v"></i></button>
+                            </div>
+
+                            <div class="profile-content" id="clientProfile">
+                                <div class="section-group">
+                                    <h4>Contacto</h4>
+                                    <div class="info-item">
+                                        <span class="label">Nombre</span>
+                                        <span class="value" id="profile-name">-</span>
+                                    </div>
+                                    <div class="info-item">
+                                        <span class="label">Email</span>
+                                        <span class="value" id="profile-email">-</span>
+                                    </div>
+                                    <div class="info-item">
+                                        <span class="label">Teléfono</span>
+                                        <span class="value" id="profile-phone">-</span>
+                                    </div>
+                                </div>
+
+                                <div class="section-group">
+                                    <h4>Empresa</h4>
+                                    <div class="info-item">
+                                        <span class="label">Nombre</span>
+                                        <span class="value" id="profile-company">-</span>
+                                    </div>
+                                </div>
+
+                                <div class="section-group">
+                                    <h4>Historial de Compras</h4>
+                                    <table class="history-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Fecha</th>
+                                                <th>Monto</th>
+                                                <th>Estado</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="purchaseHistory">
+                                            <tr><td colspan="3" class="text-center">Selecciona un cliente</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="quick-actions">
+                                    <h4>Acciones Rápidas</h4>
+                                    <button class="action-btn" id="btnVerMovimientos"><i class="fas fa-file-invoice"></i> Ver Movimientos</button>
+                                    <button class="action-btn" id="btnEditarCliente"><i class="fas fa-edit"></i> Editar Cliente</button>
+                                    <button class="action-btn" id="btnContactarCliente"><i class="fas fa-phone"></i> Contactar</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="bd/app.js"></script>
+</body>
+</html>

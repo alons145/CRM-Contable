@@ -1,5 +1,9 @@
 <?php
 
+error_reporting(E_ALL);
+ini_set('display_errors', '0');
+mysqli_report(MYSQLI_REPORT_OFF);
+
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     header('Access-Control-Allow-Origin: *');
     header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
@@ -10,6 +14,22 @@ header('Access-Control-Allow-Origin: *');
 header('Content-Type: application/json; charset=utf-8');
 
 require 'conection.php';
+
+function columnExists($conn, $table, $column) {
+    $table = $conn->real_escape_string($table);
+    $column = $conn->real_escape_string($column);
+    $res = $conn->query("SHOW COLUMNS FROM `".$table."` LIKE '".$column."'");
+    return $res && $res->num_rows > 0;
+}
+
+function ensureEmpresaColumn($conn) {
+    if (!columnExists($conn, 'clientes', 'empresa')) {
+        // Migracion ligera para mantener compatibilidad con la vista actual.
+        $conn->query("ALTER TABLE clientes ADD COLUMN empresa VARCHAR(150) NULL AFTER direccion");
+    }
+}
+
+ensureEmpresaColumn($conn);
 
 $accion = $_GET['accion'] ?? '';
 
@@ -35,8 +55,14 @@ switch($accion) {
 
 function listarClientes() {
     global $conn;
-    $sql = "SELECT id_cliente, nombre, email, telefono, direccion, fecha_registro, estado FROM clientes ORDER BY id_cliente ASC";
+    $hasEmpresa = columnExists($conn, 'clientes', 'empresa');
+    $empresaSelect = $hasEmpresa ? 'empresa' : "'' AS empresa";
+    $sql = "SELECT id_cliente, nombre, email, telefono, direccion, {$empresaSelect}, fecha_registro, estado FROM clientes ORDER BY id_cliente ASC";
     $result = $conn->query($sql);
+    if (!$result) {
+        echo json_encode(['estado' => 'error', 'mensaje' => 'Error al listar clientes: ' . $conn->error]);
+        return;
+    }
     $clientes = [];
     while ($row = $result->fetch_assoc()) $clientes[] = $row;
     echo json_encode(['estado' => 'ok', 'clientes' => $clientes]);
@@ -47,8 +73,14 @@ function obtenerCliente() {
     $id = intval($_GET['id'] ?? 0);
     if ($id <= 0) { echo json_encode(['estado' => 'error', 'mensaje' => 'ID inválido']); return; }
 
-    $sql = "SELECT id_cliente, nombre, email, telefono, direccion, fecha_registro, estado FROM clientes WHERE id_cliente = ?";
+    $hasEmpresa = columnExists($conn, 'clientes', 'empresa');
+    $empresaSelect = $hasEmpresa ? 'empresa' : "'' AS empresa";
+    $sql = "SELECT id_cliente, nombre, email, telefono, direccion, {$empresaSelect}, fecha_registro, estado FROM clientes WHERE id_cliente = ?";
     $stmt = $conn->prepare($sql);
+    if (!$stmt) {
+        echo json_encode(['estado' => 'error', 'mensaje' => 'Error en consulta: ' . $conn->error]);
+        return;
+    }
     $stmt->bind_param('i', $id);
     $stmt->execute();
     $res = $stmt->get_result();
@@ -64,6 +96,7 @@ function crearCliente() {
     $email = isset($data['email']) ? trim($data['email']) : null;
     $telefono = trim($data['telefono'] ?? '');
     $direccion = trim($data['direccion'] ?? '');
+    $empresa = trim($data['empresa'] ?? '');
     $estado = intval($data['estado'] ?? 1);
 
     if ($nombre === '') { echo json_encode(['estado' => 'error', 'mensaje' => 'El nombre es obligatorio']); return; }
@@ -79,9 +112,24 @@ function crearCliente() {
         }
     }
 
-    $sql = "INSERT INTO clientes (nombre, email, telefono, direccion, estado) VALUES (?, ?, ?, ?, ?)";
-    $stmt = $conn->prepare($sql);
-    $stmt->bind_param('ssssi', $nombre, $email, $telefono, $direccion, $estado);
+    $hasEmpresa = columnExists($conn, 'clientes', 'empresa');
+    if ($hasEmpresa) {
+        $sql = "INSERT INTO clientes (nombre, email, telefono, direccion, empresa, estado) VALUES (?, ?, ?, ?, ?, ?)";
+        $stmt = $conn->prepare($sql);
+        if (!$stmt) {
+            echo json_encode(['estado' => 'error', 'mensaje' => 'Error en consulta: ' . $conn->error]);
+            return;
+        }
+        $stmt->bind_param('sssssi', $nombre, $email, $telefono, $direccion, $empresa, $estado);
+    } else {
+        $sql = "INSERT INTO clientes (nombre, email, telefono, direccion, estado) VALUES (?, ?, ?, ?, ?)";
+        $stmt = $conn->prepare($sql);
+        if (!$stmt) {
+            echo json_encode(['estado' => 'error', 'mensaje' => 'Error en consulta: ' . $conn->error]);
+            return;
+        }
+        $stmt->bind_param('ssssi', $nombre, $email, $telefono, $direccion, $estado);
+    }
 
     if ($stmt->execute()) {
         $newId = $conn->insert_id;
@@ -99,6 +147,7 @@ function actualizarCliente() {
     $email = isset($data['email']) ? trim($data['email']) : null;
     $telefono = trim($data['telefono'] ?? '');
     $direccion = trim($data['direccion'] ?? '');
+    $empresa = trim($data['empresa'] ?? '');
     $estado = intval($data['estado'] ?? 1);
 
     if ($id <= 0 || $nombre === '') { echo json_encode(['estado' => 'error', 'mensaje' => 'Datos incompletos']); return; }
@@ -114,9 +163,24 @@ function actualizarCliente() {
         }
     }
 
-    $sql = "UPDATE clientes SET nombre = ?, email = ?, telefono = ?, direccion = ?, estado = ? WHERE id_cliente = ?";
-    $stmt = $conn->prepare($sql);
-    $stmt->bind_param('ssssii', $nombre, $email, $telefono, $direccion, $estado, $id);
+    $hasEmpresa = columnExists($conn, 'clientes', 'empresa');
+    if ($hasEmpresa) {
+        $sql = "UPDATE clientes SET nombre = ?, email = ?, telefono = ?, direccion = ?, empresa = ?, estado = ? WHERE id_cliente = ?";
+        $stmt = $conn->prepare($sql);
+        if (!$stmt) {
+            echo json_encode(['estado' => 'error', 'mensaje' => 'Error en consulta: ' . $conn->error]);
+            return;
+        }
+        $stmt->bind_param('sssssii', $nombre, $email, $telefono, $direccion, $empresa, $estado, $id);
+    } else {
+        $sql = "UPDATE clientes SET nombre = ?, email = ?, telefono = ?, direccion = ?, estado = ? WHERE id_cliente = ?";
+        $stmt = $conn->prepare($sql);
+        if (!$stmt) {
+            echo json_encode(['estado' => 'error', 'mensaje' => 'Error en consulta: ' . $conn->error]);
+            return;
+        }
+        $stmt->bind_param('ssssii', $nombre, $email, $telefono, $direccion, $estado, $id);
+    }
 
     if ($stmt->execute()) echo json_encode(['estado' => 'ok', 'mensaje' => 'Cliente actualizado correctamente']);
     else echo json_encode(['estado' => 'error', 'mensaje' => 'Error al actualizar: ' . $conn->error]);

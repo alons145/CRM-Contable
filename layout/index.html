@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM Contable - Dashboard</title>
+    <link rel="stylesheet" href="Vista/theme.css">
+    <link rel="stylesheet" href="Vista/cliente.css">
+    <link rel="stylesheet" href="Vista/index.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="bd/core/config.js"></script>
+    <script src="bd/core/theme.js"></script>
+    <script src="bd/core/auth.js"></script>
+</head>
+<body>
+
+<div class="app-wrapper">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <i class="fas fa-chart-pie"></i> CRM CONTABLE
+        </div>
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="index.html" class="nav-item active"><i class="fas fa-home"></i> Panel principal</a></li>
+                <li><a href="clientes.html" class="nav-item"><i class="fas fa-users"></i> Clientes</a></li>
+                <li><a href="movimientos.html" class="nav-item"><i class="fas fa-exchange-alt"></i> Movimientos</a></li>
+                <li><a href="proveedor.html" class="nav-item"><i class="fas fa-truck"></i> Proveedores</a></li>
+                <li><a href="categorias.html" class="nav-item"><i class="fas fa-list"></i> Categorías</a></li>
+                <li><a href="#" class="nav-item"><i class="fas fa-cog"></i> Configuración</a></li>
+            </ul>
+        </nav>
+    </aside>
+    <main class="main-content">
+        <div class="top-bar">
+            <div class="top-bar-left">
+                <input type="text" class="search-input" placeholder="Buscar clientes, facturas...">
+            </div>
+            <div class="top-bar-right">
+                <button class="icon-btn" id="theme-toggle" title="Cambiar tema"><i class="fas fa-moon"></i></button>
+                <button class="icon-btn"><i class="fas fa-bell"></i></button>
+                <button class="icon-btn"><i class="fas fa-envelope"></i></button>
+                <button class="icon-btn"><i class="fas fa-cog"></i></button>
+                <div class="user-avatar">
+                    <img src="https://ui-avatars.com/api/?name=John+Doe&background=0ea5e9&color=fff" alt="User">
+                </div>
+            </div>
+        </div>
+        <div class="dashboard">
+            <div class="dashboard-header">
+                <div class="greeting">
+                    <h2 id="greeting-text">¡Buen día, Carlos Hernandez!</h2>
+                </div>
+                <div class="header-controls">
+                    <select id="period-select" class="period-select">
+                        <option value="7">Últimos 7 días</option>
+                        <option value="30" selected>Últimos 30 días</option>
+                        <option value="365">Este año</option>
+                    </select>
+                </div>
+            </div>
+            <div class="quick-actions" aria-label="Accesos rápidos">
+                <a href="movimientos.html" class="quick-action-item">
+                    <i class="fas fa-list-ul"></i>
+                    <span>Ver Movimientos</span>
+                </a>
+                <a href="movimientos.html" class="quick-action-item">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>Registrar Movimiento</span>
+                </a>
+                <a href="clientes.html" class="quick-action-item">
+                    <i class="fas fa-user-plus"></i>
+                    <span>Nuevo Cliente</span>
+                </a>
+                <a href="proveedor.html" class="quick-action-item">
+                    <i class="fas fa-truck-loading"></i>
+                    <span>Ver Proveedores</span>
+                </a>
+                <a href="categorias.html" class="quick-action-item">
+                    <i class="fas fa-tags"></i>
+                    <span>Ver Categorías</span>
+                </a>
+                <a href="contador.html" class="quick-action-item" data-role="contador">
+                    <i class="fas fa-calculator"></i>
+                    <span>Vista Contable</span>
+                </a>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card" data-link="movimientos.html" title="Ir a Movimientos">
+                    <div class="stat-icon"><i class="fas fa-dollar-sign"></i></div>
+                    <div class="stat-body">
+                        <div class="stat-value" id="stat-ingresos">$48,750</div>
+                        <div class="stat-label">Ingresos Totales</div>
+                        <div class="stat-change"><i class="fas fa-arrow-up" style="color: #10b981;"></i> <span style="color: #10b981;">12% YoY</span></div>
+                    </div>
+                </div>
+
+                <div class="stat-card" data-link="movimientos.html" title="Ir a Movimientos">
+                    <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+                    <div class="stat-body">
+                        <div class="stat-value" id="stat-totales">$39,120</div>
+                        <div class="stat-label">Ingresos + Egresos</div>
+                        <div class="stat-change"><i class="fas fa-arrow-up" style="color: #10b981;"></i> <span style="color: #10b981;">5%</span></div>
+                    </div>
+                </div>
+
+                <div class="stat-card" data-link="movimientos.html" title="Ir a Movimientos">
+                    <div class="stat-icon"><i class="fas fa-file-invoice"></i></div>
+                    <div class="stat-body">
+                        <div class="stat-value" id="stat-facturas">$15,890</div>
+                        <div class="stat-label">Facturas Pendientes</div>
+                        <div class="stat-change"><i class="fas fa-arrow-down" style="color: #ef4444;"></i> <span style="color: #ef4444;">18 Vencidas</span></div>
+                    </div>
+                </div>
+
+                <div class="stat-card" data-link="clientes.html" title="Ir a Clientes">
+                    <div class="stat-icon"><i class="fas fa-users"></i></div>
+                    <div class="stat-body">
+                        <div class="stat-value" id="stat-clientes">28</div>
+                        <div class="stat-label">Nuevos Clientes</div>
+                        <div class="stat-change"><i class="fas fa-arrow-up" style="color: #10b981;"></i> <span style="color: #10b981;">+8%</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="charts-section">
+                <div class="chart-wrapper">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-chart-line"></i> Resumen Financiero</h3>
+                    </div>
+                    <canvas id="chart-financiero"></canvas>
+                </div>
+
+                <div class="chart-wrapper">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-chart-bar"></i> Top Facturas Vencidas</h3>
+                    </div>
+                    <div class="top-invoices">
+                        <table class="invoices-table">
+                            <thead>
+                                <tr>
+                                    <th>Cliente</th>
+                                    <th>Fecha</th>
+                                    <th>Monto</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="invoices-tbody">
+                                <tr><td colspan="4" class="text-center">Cargando...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="bottom-section">
+                <div class="chart-wrapper">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-chart-pie"></i> Cálculo de Impuestos</h3>
+                    </div>
+                    <div class="tax-info">
+                        <div class="tax-item">
+                            <span>IVF Estimado:</span>
+                            <strong id="tax-ivf">$10,250</strong>
+                        </div>
+                        <div class="tax-item">
+                            <span>Variación de Impuestos:</span>
+                            <strong id="tax-variation">-5%</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-wrapper">
+                    <div class="chart-header">
+                        <h3><i class="fas fa-user-plus"></i> Nuevos Clientes Recientes</h3>
+                    </div>
+                    <table class="clients-table">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Fecha</th>
+                                <th>Teléfono</th>
+                            </tr>
+                        </thead>
+                        <tbody id="clients-tbody">
+                            <tr><td colspan="3" class="text-center">Cargando...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="bd/app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="bd/index.js"></script>
+</body>
+</html>

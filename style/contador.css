@@ -1,0 +1,106 @@
+.controles-contables {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.control-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.control-item label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+}
+
+.control-item select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #334155;
+    background: #f8fafc;
+}
+
+.control-item select:focus {
+    outline: none;
+    border-color: #0ea5e9;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+}
+
+.control-actions {
+    justify-content: end;
+    align-items: flex-end;
+}
+
+.contable-kpis {
+    margin-bottom: 20px;
+}
+
+.mov-balance-soft {
+    background: #eef2ff;
+    color: #3730a3;
+}
+
+.contable-table-wrapper {
+    max-height: 520px;
+}
+
+#tablaContable {
+    min-width: 980px;
+}
+
+#tablaContable td:nth-child(5),
+#tablaContable td:nth-child(6),
+#tablaContable td:nth-child(7) {
+    font-weight: 700;
+}
+
+.negativo {
+    color: #b91c1c;
+}
+
+@media (max-width: 1024px) {
+    .controles-contables {
+        grid-template-columns: 1fr;
+    }
+
+    .control-actions {
+        justify-content: stretch;
+        align-items: stretch;
+    }
+
+    .control-actions .btn {
+        width: 100%;
+    }
+}
+
+body.dark-mode .control-item label {
+    color: #cbd5e1;
+}
+
+body.dark-mode .control-item select {
+    background: #0f172a;
+    border-color: #475569;
+    color: #e2e8f0;
+}
+
+body.dark-mode .control-item select:focus {
+    border-color: #0ea5e9;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2);
+}
+
+body.dark-mode .mov-balance-soft {
+    background: rgba(99, 102, 241, 0.2);
+    color: #c7d2fe;
+}
+
+body.dark-mode .negativo {
+    color: #fca5a5;
+}

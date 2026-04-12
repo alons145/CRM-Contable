@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM Contable - Vista Contable</title>
+    <link rel="stylesheet" href="Vista/theme.css">
+    <link rel="stylesheet" href="Vista/cliente.css">
+    <link rel="stylesheet" href="Vista/index.css">
+    <link rel="stylesheet" href="Vista/movimientos.css">
+    <link rel="stylesheet" href="Vista/contador.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="bd/core/config.js"></script>
+    <script src="bd/core/auth.js"></script>
+</head>
+<body>
+
+<div class="app-wrapper">
+    <main class="main-content">
+        <div class="top-bar">
+            <div class="top-bar-left">
+                <input type="text" class="search-input" id="searchContable" placeholder="Buscar por categoría, proveedor, descripción...">
+            </div>
+            <div class="top-bar-right">
+                <button class="icon-btn" id="theme-toggle" title="Cambiar tema"><i class="fas fa-moon"></i></button>
+                <a href="index.html" class="icon-btn" title="Volver a vista operativa"><i class="fas fa-exchange-alt"></i></a>
+                <a href="index.html" class="icon-btn" title="Ir a vista operativa"><i class="fas fa-home"></i></a>
+            </div>
+        </div>
+
+        <div class="dashboard">
+            <div class="dashboard-header">
+                <div class="greeting">
+                    <h2><i class="fas fa-calculator"></i> Vista Contable Profesional</h2>
+                </div>
+                <div class="header-controls">
+                    <a href="index.html" class="view-switch-link">Vista Operativa</a>
+                    <a href="contador.html" class="view-switch-link active">Vista Contable</a>
+                </div>
+            </div>
+
+            <section class="controles-contables">
+                <div class="control-item">
+                    <label for="filtroMes">Mes</label>
+                    <select id="filtroMes">
+                        <option value="">Todos los meses</option>
+                    </select>
+                </div>
+                <div class="control-item">
+                    <label for="filtroTipo">Tipo</label>
+                    <select id="filtroTipo">
+                        <option value="">Todos</option>
+                        <option value="ingreso">Ingresos</option>
+                        <option value="egreso">Egresos</option>
+                    </select>
+                </div>
+                <div class="control-item control-actions">
+                    <button id="btnExportCSV" class="btn btn-secondary"><i class="fas fa-file-csv"></i> Exportar CSV</button>
+                </div>
+            </section>
+
+            <section class="mov-summary-grid contable-kpis">
+                <div class="mov-summary-card mov-income">
+                    <h3>Ingresos</h3>
+                    <p>$ <span id="kpiIngresos">0.00</span></p>
+                </div>
+                <div class="mov-summary-card mov-expense">
+                    <h3>Egresos</h3>
+                    <p>$ <span id="kpiEgresos">0.00</span></p>
+                </div>
+                <div class="mov-summary-card mov-balance">
+                    <h3>Resultado</h3>
+                    <p>$ <span id="kpiResultado">0.00</span></p>
+                </div>
+                <div class="mov-summary-card mov-balance-soft">
+                    <h3>Índice de Gasto</h3>
+                    <p><span id="kpiIndice">0</span>%</p>
+                </div>
+            </section>
+
+            <section class="table-card">
+                <h2>Libro Diario Simplificado</h2>
+                <div class="table-wrapper contable-table-wrapper">
+                    <table class="modern-table" id="tablaContable">
+                        <thead>
+                            <tr>
+                                <th>Asiento</th>
+                                <th>Fecha</th>
+                                <th>Detalle</th>
+                                <th>Cuenta</th>
+                                <th>Debe</th>
+                                <th>Haber</th>
+                                <th>Saldo</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cuerpoContable">
+                            <tr><td colspan="7" style="text-align:center;">Cargando...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+
+<script src="bd/core/theme.js"></script>
+<script src="bd/contador.js"></script>
+</body>
+</html>
